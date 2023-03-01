@@ -24,7 +24,7 @@ Helioduino is expected to be ran either as a library that one programs against i
 
 Helioduino interacts with the various actuators that can independently enable/disable various external equipment in use (such as an AC socket on relay), but also expects to interact with a variety of sensors, both analog and digital, each with their own savable user calibration data. Whatever sensor data is available is utilized to make the best decisions on how to orient solar panels, which are linked together via attachments. Power management can also be set up to limit total equipment activations allowed at once to maintain power to already active equipment.
 
-Linkages between objects, specified by the end user during system configuration, allow specialized behavior between such objects to occur, such as TODO. Other common linkages can include TODO.
+Attachments between objects, specified by the end user during system configuration, allow specialized behavior between such objects to occur, such as TODO. Other common linkages can include TODO.
 
 TODO: #2 in Helioduino
 
