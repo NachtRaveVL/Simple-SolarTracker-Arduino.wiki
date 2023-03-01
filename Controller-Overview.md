@@ -30,6 +30,6 @@ TODO: #2 in Helioduino
 
 ## Limitations
 
-#### Storage
+#### MCU Storage
 
 The limit to how much Helioduino can keep track of and manage depends entirely on how much Flash, free RAM, are open I/O pins are available on the MCU used. Helioduino is programmed with microcontroller-level RAM limitations in mind (doing its best to instead prefer longer and more costly operations to save on memory usage), and is targeted to a minimum Mega2560-like spec (256kB Flash, 8kB RAM) for the simple example / bare-bones system sketch. Larger sketches, such as the full system example sketch, will require a more modern MCU, but may also require exporting of library data to an external storage device (such as SD card or EEPROM - see data writer example) if not enough Flash space is available.
