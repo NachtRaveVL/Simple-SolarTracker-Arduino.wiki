@@ -1,14 +1,14 @@
 ## Basics
 
-An `Actuator` is a controller object that can perform a function on something in the physical world. Examples include motors, heaters, servos, and others. Actuators primarily are concerned with engaging a device at some intensity, direction, and optionally for a set time, a lot of which is typically managed by the tracking Scheduler or one of its Drivers.
+An `Actuator` is a controller object that can perform a function on something in the physical world. Examples include motors, heaters, servos, and others. Actuators primarily are concerned with engaging a device at some driving intensity, direction, and optionally for a set time, a lot of which is typically managed by the tracking Scheduler or one of its Drivers.
 
 Actuators come in three main flavors: relay-based binary (on/off, e.g. panel heater), relay-based motor (on/off, e.g. linear actuator), and PWM-based analog (pulse width modulation, e.g. servos).
 
 ### Supported Actuators
 
-- **Positional servo**: an angle-limited positional servo that can move along an axis, uses absolute intensity values.
-- **Linear actuator**: an extendable shaft that can lift heavy panels to face the sun, uses relative intensity values.
-- **Continuous servo**: an angle-unlimited continuous servo that can move along an axis, uses relative intensity values.
+- **Positional servo**: an angle-limited positional servo that can move along an axis, uses absolute driving values.
+- **Linear actuator**: an extendable shaft that can lift heavy panels to face the sun, uses relative driving values.
+- **Continuous servo**: an angle-unlimited continuous servo that can move along an axis, uses relative driving values.
 - **Panel brake**: a brake that can be applied onto large panels so that driving actuators can disable after alignment.
 - **Panel cover**: a type of cover that can be moved into place after the panel returns to its home position.
 - **Panel heater**: a heater that can keep solar panels free of ice and snow.
