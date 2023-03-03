@@ -1,1 +1,1 @@
-Brought to you by the generous support of our [Patreons](https://www.patreon.com/nachtrave).
+Brought to you by the generous support of our [Patreons](https://www.patreon.com/nachtrave). Please consider a subscription if you find this software useful.
