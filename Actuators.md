@@ -2,7 +2,7 @@
 
 An `Actuator` is a controller object that can perform a function on something in the physical world. Examples include motors, heaters, servos, and others. Actuators primarily are concerned with engaging a device at some driving intensity, direction, and optionally for a set time, a lot of which is typically managed by the tracking Scheduler or one of its Drivers.
 
-Actuators come in three main flavors: relay-based binary (on/off, e.g. panel heater), relay-based motor (on/off, e.g. linear actuator), and PWM-based analog (pulse width modulation, e.g. servos).
+Actuators come in variety of types: relay-based binary (on/off, e.g. panel heater), relay-based motor (on/off, e.g. linear actuator), and PWM-based analog (pulse width modulation, e.g. servos).
 
 ### Supported Actuators
 
