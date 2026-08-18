@@ -1,35 +1,152 @@
-## Introduction
+# Controller Overview
 
-#### What is it?
+Helioduino coordinates solar panels, sensors, actuators, motion drivers, scheduling, storage, logging, and optional user interfaces.
 
-Helioduino is an Arduino-based automation controller program that automates the management of axis aligned solar panels via the use of consumer-grade off-the-shelf equipment available at many different hobbyist and hardware stores. It's intended to be used by anyone interested in throwing some fun hobbyist electronics together and making some of their own energy, using low-power IoT Arduino-compatible microcontrollers (MCUs).
+The current `develop` design separates the system into objects with specific responsibilities.
 
-#### What are some uses of it?
+## Core Tracking Flow
 
-It can be set up as a fun classroom experiment managed by a knowledgeable teacher, as well as a weekend project thrown together by someone who enjoys tinkering. It can be a gift to a loved one, as well as just a fun project to experiment with. It can also be set up to manage small to medium sized solar farms, so long as your microcontroller has the capacity to keep track of everything.
+For a calculated tracking panel, the control path is roughly:
 
-#### What's it cost?
+1. The controller maintains current time and location.
+2. The panel calculates the sun position.
+3. The panel resolves the desired facing position.
+4. The scheduler assigns and maintains axis drivers.
+5. Each driver compares the target position with the available actuator position data or output model.
+6. The driver requests motion from one or more actuators.
+7. Sensors and triggers enforce position, travel, environmental, and safety conditions.
+8. The panel state is updated as alignment changes.
 
-Helioduino is distributed for free using the non-restrictive MIT license: do whatever you want with it, modify it and redistribute it however you wish, we ask for nothing in return, but also offer zero guarantees. However, if you find this program to be useful and you would like to help support its furthered development please consider a subscription to our [Patreon](www.patreon.com/nachtrave).
+For an LDR-balanced panel:
 
-## Overview
+1. Opposing LDR sensors measure light intensity.
+2. The panel compares the sensors on each active axis.
+3. The panel determines which direction reduces the imbalance.
+4. The appropriate axis driver requests motion.
+5. The process stops once the configured alignment tolerance is reached or usable light is too low.
 
-Helioduino manages a digital copy of what equipment you have available, and then figures out, based upon the system you have programmed into it, how best to utilize it. This includes driving a panel's axis devices, maintaining panel alignment across the day, returning to its home position at night, amongst a variety of other activities like running daily scheduling processes.
+## Controller Responsibilities
 
-### Usage
+The main `Helioduino` object provides system-wide services including:
 
-Helioduino is expected to be ran either as a library that one programs against in their own Arduino sketch, or as one of the examples that offers various complete programs for common setups. The best option is of course to simply build the full system example through the Arduino IDE after installing it from the Libraries Manager - in either case, it will be required to at least view the top of the example sketch to ensure your MCU's pin connections match.
+* Object registration and lookup
+* Update processing
+* RTC and system time
+* Location
+* Solar and twilight calculations
+* EEPROM and SD support
+* Optional WiFi-backed storage
+* Configuration loading and saving
+* Autosave
+* Sensor polling
+* Scheduler
+* Logger and publisher
+* Optional networking
+* Optional local and remote UI
+* Measurement-mode configuration
 
-### How it Works
+## Tracking and Balancing Modes
 
-Helioduino interacts with the various actuators that can independently enable/disable various external equipment in use (such as an AC socket on relay), but also expects to interact with a variety of sensors, both analog and digital, each with their own savable user calibration data. Whatever sensor data is available is utilized to make the best decisions on how to orient solar panels, which are linked together via attachments. Power management can also be set up to limit total equipment activations allowed at once to maintain power to already active equipment.
+Helioduino can be initialized around calculated tracking or LDR balancing.
 
-Attachments between objects, specified by the end user during system configuration, allow specialized behavior between such objects to occur, such as TODO. Other common linkages can include TODO.
+This system mode affects the normal panel-control strategy, but the underlying object model remains reusable.
 
-TODO: #2 in Helioduino
+A calculated panel still uses sensors for axis feedback, wind, temperature, and power when those are installed.
 
-## Limitations
+An LDR-balanced panel still uses the same actuator, rail, logging, and storage infrastructure.
 
-#### MCU Storage
+## Time and Location
 
-The limit to how much Helioduino can keep track of and manage depends entirely on how much Flash, free RAM, and open I/O pins are available on the MCU used. Helioduino is programmed with microcontroller-level RAM limitations in mind (doing its best to instead prefer longer and more costly operations to save on memory usage), and is targeted to a minimum Mega2560-like spec (256kB Flash, 8kB RAM) for the simple example / bare-bones system sketch. Larger sketches, such as the full system example sketch, will require a more modern MCU (512kB+ Flash, 32kB+ RAM), but may also require exporting of library data to an external storage device (such as SD card or EEPROM - see data writer example) if not enough Flash space is available.
+Calculated tracking depends on good time and location data.
+
+A normal offline setup can use:
+
+* RTC
+* Static latitude and longitude
+* Optional static altitude
+
+GPS can be added to provide position and time.
+
+The controller uses SolarCalculator for local solar position and daily twilight calculations. This avoids making panel orientation dependent on an Internet service.
+
+## Configuration Storage
+
+Helioduino can save system and object configuration as JSON or binary data.
+
+Typical backing stores include EEPROM and SD card. WiFi-backed storage is optional.
+
+System data contains settings such as:
+
+* System and measurement modes
+* Time-zone offset
+* Polling interval
+* Autosave mode
+* Location
+* Scheduler settings
+* Logger and publisher settings
+* Optional network configuration
+
+See [[Objects & Data]] for the runtime-object and serialized-data relationship.
+
+## Daily Scheduler
+
+The scheduler owns the larger daily tracking process rather than individual motors.
+
+The current sequence is:
+
+`Init → Warm → Uncover → Clean → Track → Cover`
+
+This gives the controller places to coordinate de-icing, covers, cleaning, normal tracking, night return, and storm-related behavior.
+
+See [[Drivers & Scheduling]].
+
+## Networking Is Optional
+
+A tracker does not require WiFi, Ethernet, MQTT, or a cloud service.
+
+Networking can add:
+
+* MQTT publishing
+* Remote UI
+* Network storage
+* Other integrations
+
+The basic tracking calculation and motion control remain local.
+
+## UI Footprints
+
+As with Hydruino, the GUI can be disabled or built in smaller and larger configurations depending on the target MCU.
+
+tcMenu provides the main UI framework when GUI support is enabled.
+
+## Host Tests
+
+The `develop` branch can run core logic tests without a physical tracker:
+
+```sh
+cmake -S tests -B build-host
+cmake --build build-host
+ctest --test-dir build-host --output-on-failure
+python3 tests/validate_source.py
+```
+
+Host tests are particularly useful for driver behavior, scheduler state changes, calculations, source validation, and serialization.
+
+Real hardware testing is still required for motor direction, limit switches, feedback sensors, actuator travel, structural behavior, and electrical interfaces.
+
+## Source Map
+
+Useful starting files include:
+
+* `src/Helioduino.*` - controller
+* `src/HelioObject.*` - object model
+* `src/HelioPanels.*` - panel classes and solar-facing logic
+* `src/HelioDrivers.*` - motion control
+* `src/HelioActuators.*` - relays, motors, and variable outputs
+* `src/HelioSensors.*` - sensor classes
+* `src/HelioTriggers.*` - thresholds and ranges
+* `src/HelioScheduler.*` - daily tracking process
+* `src/HelioRails.*` - power limits
+* `src/HelioMeasurements.*` - measurement data
+
+The `examples` directory shows these pieces assembled into actual tracker configurations.
