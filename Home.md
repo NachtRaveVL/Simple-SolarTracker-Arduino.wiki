@@ -1,6 +1,6 @@
 # Helioduino Wiki
 
-Helioduino is a configurable automation controller for single-axis and dual-axis solar tracking systems built around Arduino-compatible microcontrollers. The current `develop` branch is **Simple-SolarTracker-Arduino v0.7.0.0**.
+Helioduino is a configurable automation controller for single-axis and dual-axis solar tracking systems built around Arduino-compatible microcontrollers. The current version is **Simple-SolarTracker-Arduino v0.7.0.0**.
 
 The controller can run completely offline. An RTC and a known installation location are enough for calculated solar tracking. GPS can supply location and time when fitted. WiFi, Ethernet, MQTT, and remote UI access are optional.
 
