@@ -166,3 +166,25 @@ cmake -S tests -B build-host
 cmake --build build-host
 ctest --test-dir build-host --output-on-failure
 python3 tests/validate_source.py
+```
+
+Host tests are particularly useful for driver behavior, scheduler state changes, calculations, source validation, and serialization.
+
+Real hardware testing is still required for motor direction, limit switches, feedback sensors, actuator travel, coast behavior, structural behavior, and electrical interfaces.
+
+## Source Map
+
+Useful starting files include:
+
+* `src/Helioduino.*` - controller
+* `src/HelioObject.*` - object model
+* `src/HelioPanels.*` - panel classes and solar-facing logic
+* `src/HelioDrivers.*` - motion control
+* `src/HelioActuators.*` - relays, motors, and variable outputs
+* `src/HelioSensors.*` - sensor classes
+* `src/HelioTriggers.*` - thresholds and ranges
+* `src/HelioScheduler.*` - daily tracking process
+* `src/HelioRails.*` - power limits
+* `src/HelioMeasurements.*` - measurement data
+
+The `examples` directory shows these pieces assembled into actual tracker configurations.
