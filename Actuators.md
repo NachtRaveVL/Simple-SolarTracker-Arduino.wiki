@@ -1,23 +1,125 @@
-## Basics
+# Actuators
 
-An `Actuator` is a controller object that can perform a function on something in the physical world. Examples include motors, heaters, servos, and others. Actuators primarily are concerned with engaging a device at some driving intensity, direction, and optionally for a set time, a lot of which is typically managed by the tracking Scheduler or one of its Drivers.
+Actuators are the hardware-control layer of Helioduino.
 
-Actuators come in a variety of types: relay-based binary (on/off, e.g. panel heater), relay-based motor (on/off, e.g. linear actuator), and PWM-based analog (pulse width modulation, e.g. servos).
+They switch loads, command motors, and produce variable outputs. They do not decide where the sun is or what angle the panel should face.
 
-### Supported Actuators
+That higher-level job belongs to panels, drivers, and the scheduler.
 
-- **Positional servo**: an angle-limited positional servo that can move along an axis, uses absolute driving values.
-- **Linear actuator**: an extendable shaft that can lift heavy panels to face the sun, uses relative driving values.
-- **Continuous servo**: an angle-unlimited continuous servo that can move along an axis, uses relative driving values.
-- **Panel brake**: a brake that can be applied onto large panels so that driving actuators can disable after alignment.
-- **Panel cover**: a type of cover that can be moved into place after the panel returns to its home position.
-- **Panel heater**: a heater that can keep solar panels free of ice and snow.
-- **Panel sprayer/wiper**: a sprayer/wiper that can engage on schedule for a set time to clean the panels automatically.
+## Actuator Classes
 
-### Activation Handles
+The current model includes:
 
-To enable an actuator, you must first grab a proper `ActivationHandle` object, which defines that particular activation's setup parameters, and can be thought of as a hallway pass - don't lose it. An `ActuatorAttachment` object is helpful in this case since it manages just such an object, but regardless, a call is expected to `setupActivation()` prior to enabling that activation with `enableActivation()`. A call to `disableActivation()` can also be used to deactivate that activation, or when the handle is deconstructed.
+* `HelioRelayActuator`
+* `HelioRelayMotorActuator`
+* `HelioVariableActuator`
+* A reserved variable-motor class slot
 
-Any `Actuator` object is free to choose how to respond to activation handles, as there can be numerous different objects that are requesting activation at once, possibly at different driving intensities/directions. Actuators use their `enableMode` setting to determine how to resolve these multiple-handle request situations, with the default option being to run all activations in parallel at the highest driving intensity value. Other options include being able to serialize activation, and responding one-by-one in different orderings.
+The concrete variable/throttled motor implementation remains a TODO in the current `develop` branch.
 
-Actuator objects typically will respond to activations on their next update cycle, and will update the activation handle as it runs. Using activations this way instead of directly providing access to the actuator's direct pin outputs allows activations to stack in different ways depending on usage dynamic. Additionally, actuators may have to wait for a chance to enable if there are many devices on a shared power line (e.g. a bunch of large motors all engaging at once is going to give you a bad electrics day), or based on other system dynamics.
+## Base Actuator
+
+`HelioActuator` stores:
+
+* Actuator identity and type
+* Parent panel
+* Parent power rail
+* Continuous power usage
+* Calibration
+* Enablement mode
+* Active activation handles
+
+An actuator can check whether it is allowed to enable before driving the output.
+
+## Activation Handles
+
+Like Hydruino, Helioduino uses activation handles to represent requests for actuator operation.
+
+A request includes direction, intensity, and optional duration.
+
+The handle must stay alive for the request to remain active.
+
+This is useful when several parts of the system may need the same hardware, or when a process needs to keep an actuator enabled across several scheduler updates.
+
+## Relay Actuator
+
+`HelioRelayActuator` is the binary output class.
+
+It can be used for equipment such as:
+
+* Panel heaters
+* Covers
+* Brakes
+* Sprayers
+* Wipers
+* Other switched loads
+
+For directional use, the actuator model can express forward, reverse, or stopped state.
+
+## Relay Motor Actuator
+
+`HelioRelayMotorActuator` controls a motor with two digital outputs.
+
+This is suited to forward/stop/reverse hardware such as an H-bridge or paired relay arrangement.
+
+It adds:
+
+* Travel range
+* Distance units
+* Continuous speed
+* Position-sensor attachment
+* Speed-sensor attachment
+* Minimum trigger
+* Maximum trigger
+* Travel by distance
+* Travel by time
+
+The class accumulates motion information while active.
+
+## Travel Limits
+
+A motor can have minimum and maximum triggers.
+
+These are important for linear actuators and mechanisms that must not be driven beyond physical travel.
+
+Software limits are useful but should be backed by real limit switches or other independent protection where over-travel could damage the mechanism.
+
+## Position Feedback
+
+Incremental motion control works best when the actuator has position data.
+
+The driver uses that feedback to determine how far the axis is from the target and whether multiple actuators are remaining synchronized.
+
+See [[Drivers & Scheduling]].
+
+## Variable Actuator
+
+`HelioVariableActuator` produces a normalized analog output.
+
+It is suitable for hardware that accepts a proportional control value.
+
+Calibration can map the normalized output to meaningful units where the attached device has a known physical response.
+
+## Variable Motor Status
+
+`HelioVariableMotorActuator` is not a finished concrete class in the current branch.
+
+Do not document variable-speed motor control as a completed library feature.
+
+An incremental driver does have a travel-rate concept and can work with appropriate actuator behavior, but that is not the same as a finished variable-motor object.
+
+## Power Rails
+
+Actuators can belong to [[Rails|power rails]].
+
+The rail can reject an activation if the shared power source lacks capacity.
+
+This is particularly useful when several large linear actuators, heaters, or auxiliary loads share one supply.
+
+## Mechanical Safety
+
+Solar tracker actuators can generate enough force to injure people or damage the structure.
+
+Use hardware limits, proper motor protection, emergency isolation, weather-rated wiring, and mechanical stops appropriate to the tracker.
+
+The software should be one layer of the safety design, not the only layer.
