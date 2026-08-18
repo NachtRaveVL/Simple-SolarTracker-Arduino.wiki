@@ -32,11 +32,13 @@ For one tracker it may mean flat. For another it may mean vertical or another lo
 
 ## Axis Offset
 
-Axis offsets compensate the panel's installed or calibrated facing position.
+Axis offsets compensate for the panel's installed or calibrated facing position.
 
-They are geometry corrections, not sensor-calibration corrections.
+They are geometry corrections, not sensor-calibration or solar-position corrections.
 
 A tracking panel can update its alignment offset when the actual facing position is supplied through `notifyAlignmentChanged()`.
+
+The user axis offset remains separate from any correction applied to calculated solar position. This is important because a tracker may be physically installed a few degrees away from its ideal reference even when the solar calculation itself is correct.
 
 ## LDR Balancing Panel
 
@@ -69,7 +71,8 @@ LDR tracking should be tested across real sunrise, midday, overcast, and sunset 
 It tracks:
 
 * Location offset
-* Calculated sun position
+* Calculated native sun position
+* Optional daily network correction
 * Desired facing position
 * Axis-angle sensors
 * Temperature
@@ -80,9 +83,60 @@ It tracks:
 * Last alignment-maintenance date
 * Last cleaning date
 
-This mode does not require a light sensor to know where the sun should be.
+This mode does not require a light sensor or network connection to know where the sun should be.
 
-It does require accurate time, location, installation geometry, and axis feedback or well-characterized motion.
+Accurate time and location are enough for the native solar calculation. Axis feedback or well-characterized actuator motion is still needed for the physical mechanism to reach the calculated position.
+
+## Native Solar Position
+
+The native solar position is calculated locally using the configured time and location.
+
+This is the baseline tracking source and does not depend on WiFi, Ethernet, an Internet service, or any other remote system.
+
+Optional networking can improve or refine this value, but it is not required for normal solar tracking.
+
+If no network solar-position data is available, the locally calculated position is used unchanged.
+
+## Optional Daily Network Correction
+
+A tracking panel can accept solar-position samples from an optional network source.
+
+Rather than replacing the local solar calculation, Helioduino compares the network position with the native calculated position and learns the difference between them.
+
+The correction is accumulated as a running average for the current day.
+
+This avoids storing an entire remote tracking curve or repeatedly switching between two independent target sources.
+
+Once enough samples have been collected, the learned correction is applied to the native solar position.
+
+The tracking target therefore follows this order:
+
+1. Native calculated solar position
+2. Optional learned daily network correction
+3. User or mechanical axis offset
+4. Axis driver target
+
+Keeping these stages separate prevents network correction from overwriting the panel's physical calibration.
+
+### Network Loss
+
+If a useful correction has already been learned for the current day and the network connection disappears, the panel continues using that learned correction.
+
+It does not immediately jump back to the uncorrected native curve.
+
+This prevents connection loss or repeated network reconnects from causing the tracker to move back and forth between slightly different target positions.
+
+If no correction was learned that day, the panel simply continues using the native calculation.
+
+### Daily Reset
+
+The learned network correction belongs to the current solar day.
+
+When the date changes, the correction and its sample count are cleared.
+
+A new correction can then be learned from fresh network samples for the new day.
+
+This prevents an old correction from being carried indefinitely into changing seasonal solar geometry.
 
 ## Reflecting Panel
 
@@ -94,11 +148,17 @@ This is useful for mirror or heliostat-style systems.
 
 The target direction is stored as the reflect position.
 
+When an optional daily network correction is available, the corrected solar position is used before the reflection geometry is calculated.
+
 ## Solar Position and Facing Position
 
-A calculated panel keeps the sun position and desired facing position as separate values.
+A calculated panel keeps the solar position and desired facing position as separate values.
 
-For a normal photovoltaic tracking panel, those are closely related.
+The solar position represents where the sun is calculated to be.
+
+The facing position represents where the physical panel should point after any solar correction, reflection geometry, home-position logic, and mechanical axis offset have been applied.
+
+For a normal photovoltaic tracking panel, those values are closely related.
 
 For a reflecting panel, the mirror normal must bisect the incoming and outgoing light directions, so the required facing position is different from simply pointing at the sun.
 
@@ -131,13 +191,19 @@ The final pointing accuracy depends on the whole chain:
 
 * RTC accuracy
 * Location accuracy
-* Solar calculation
+* Native solar calculation
+* Optional network correction
 * Mechanical backlash
 * Structural flex
 * Axis sensor accuracy
 * Sensor calibration
 * Axis offset
 * Driver deadband
+* Motor coast
 * Actuator synchronization
 
 Software can calculate a precise target, but the physical tracker still has to reach it repeatably.
+
+Helioduino intentionally allows a small amount of mechanical tolerance rather than forcing free-running motors to constantly hunt for a mathematically perfect position.
+
+See [[Actuators]] and [[Drivers & Scheduling]] for the motion-control side of the tracking system.
