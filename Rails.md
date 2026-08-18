@@ -1,15 +1,53 @@
-## Basics
+# Rails
 
-A `Rail` is a controller object that can manage power demands and availability. Rails primarily concern themselves with a power management strategy that allows Actuators to activate and stay activated, while providing a parent attachment point for such. When too many devices on the same power supply are active, power can be drained from and affect other devices operating unless some sort of mitigation strategy is used.
+Power rails model the electrical capacity shared by Helioduino actuators.
 
-Power rails come in two main flavors: simple counting-based (e.g. slotting), and regulated (e.g. power usage metered, requires `contPower` parameter set for Actuators).
+A rail can reject an actuator request when the configured power source cannot safely support another load.
 
-### Supported Rails
+## Simple Rail
 
-- **AC 110V**: high AC power, main type used in US and others - used for powering water pumps, grow lights, etc.
-- **AC 220V**: higher AC power, more typical as main AC in EU and others but also used in US - similar in use to AC 110V
-- **DC 3V3**: small device DC power, used for powering smaller electronics
-- **DC 5V**: standard device DC power, used for powering basic componentry
-- **DC 12V**: strong DC power, used for powering more powerful componentry
-- **DC 24V**: high DC power, used for powering large equipment
-- **DC 48V**: higher DC power, used for powering even larger equipment
+A simple rail limits the number of active devices.
+
+This is useful when the connected loads are similar enough that a device count is a reasonable proxy for power usage.
+
+Example:
+
+A DC supply may be able to run two identical linear actuators at the same time but not four.
+
+The simple rail can enforce a maximum active count.
+
+## Regulated Rail
+
+A regulated rail uses:
+
+* Maximum power
+* Power-usage sensor
+* Limit trigger
+
+This gives the controller a measurement-based capacity limit.
+
+It is more appropriate when the tracker has a mixture of loads such as motors, heaters, covers, wipers, and electronics.
+
+## Actuator Authorization
+
+An actuator attached to a rail asks whether it can enable.
+
+This means the panel or driver can request motion without assuming that the electrical supply is unlimited.
+
+## Why This Matters on Trackers
+
+Motors often have a high starting current.
+
+A controller that commands several axes or several synchronized actuators at once can create a load much larger than the steady-state current of one motor.
+
+Rail logic gives the software a place to coordinate those resources.
+
+The configured values should include real startup behavior and measured system margins.
+
+## Hardware Protection
+
+Rail logic is not circuit protection.
+
+Use correctly sized wiring, fuses, breakers, motor drivers, current limits, grounding, and emergency isolation suitable for the hardware.
+
+The rail protects scheduling decisions. Hardware protection deals with electrical faults.
