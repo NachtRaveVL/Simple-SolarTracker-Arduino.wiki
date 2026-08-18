@@ -2,7 +2,7 @@
 
 Helioduino coordinates solar panels, sensors, actuators, motion drivers, scheduling, storage, logging, and optional user interfaces.
 
-The current `develop` design separates the system into objects with specific responsibilities.
+The system separates these responsibilities into objects with specific roles.
 
 ## Core Tracking Flow
 
@@ -123,7 +123,7 @@ See [[Objects & Data]] for the runtime-object and serialized-data relationship.
 
 The scheduler owns the larger daily tracking process rather than individual motors.
 
-The current sequence is:
+The sequence is:
 
 `Init → Warm → Uncover → Clean → Track → Cover`
 
@@ -159,7 +159,7 @@ tcMenu provides the main UI framework when GUI support is enabled.
 
 ## Host Tests
 
-The `develop` branch can run core logic tests without a physical tracker:
+Helioduino can run core logic tests without a physical tracker:
 
 ```sh
 cmake -S tests -B build-host
