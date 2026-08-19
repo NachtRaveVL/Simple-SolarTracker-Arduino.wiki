@@ -48,6 +48,8 @@ The driver can move coarsely while far from the target, then switch to finer con
 
 It considers the axis aligned once the error is within the aligned range.
 
+The incremental path also accounts for actuator coast. A motor can keep moving briefly after power is removed, so the driver can hold position when the predicted coast would carry the mechanism through the target instead of immediately commanding the opposite direction.
+
 ### Synchronized Actuators
 
 An incremental driver can coordinate several actuators on the same track.
