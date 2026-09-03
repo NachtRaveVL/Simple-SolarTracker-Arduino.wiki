@@ -4,7 +4,7 @@ The Helioduino repository contains complete example systems, host tests, data-wr
 
 ## Examples
 
-The current `develop` branch includes:
+The repository includes:
 
 ### `examples/SimpleLDR`
 
