@@ -67,7 +67,7 @@ A normal offline setup can use:
 * Static latitude and longitude
 * Optional static altitude
 
-GPS can be added to provide position and time.
+GPS can be added to provide location.
 
 The controller uses SolarCalculator for local solar position and daily twilight calculations. This keeps the basic tracking system independent of an Internet service.
 
@@ -153,7 +153,7 @@ A loss of connectivity should therefore remove only the capability that depends 
 
 ## UI Footprints
 
-As with Hydruino, the GUI can be disabled or built in smaller and larger configurations depending on the target MCU.
+The GUI can be disabled or built in smaller and larger configurations depending on the target MCU.
 
 tcMenu provides the main UI framework when GUI support is enabled.
 
