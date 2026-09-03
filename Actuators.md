@@ -13,9 +13,6 @@ The current model includes:
 * `HelioRelayActuator`
 * `HelioRelayMotorActuator`
 * `HelioVariableActuator`
-* A reserved variable-motor class slot
-
-The concrete variable/throttled motor implementation remains a TODO in the current `develop` branch.
 
 ## Base Actuator
 
@@ -33,7 +30,7 @@ An actuator can check whether it is allowed to enable before driving the output.
 
 ## Activation Handles
 
-Like Hydruino, Helioduino uses activation handles to represent requests for actuator operation.
+Helioduino uses activation handles to represent requests for actuator operation.
 
 A request includes direction, intensity, and optional duration.
 
@@ -99,14 +96,6 @@ See [[Drivers & Scheduling]].
 It is suitable for hardware that accepts a proportional control value.
 
 Calibration can map the normalized output to meaningful units where the attached device has a known physical response.
-
-## Variable Motor Status
-
-`HelioVariableMotorActuator` is not a finished concrete class in the current branch.
-
-Do not document variable-speed motor control as a completed library feature.
-
-An incremental driver does have a travel-rate concept and can work with appropriate actuator behavior, but that is not the same as a finished variable-motor object.
 
 ## Power Rails
 
