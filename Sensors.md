@@ -6,7 +6,7 @@ The sensor class architecture is intentionally general so the same measurement p
 
 ## Sensor Families
 
-The code provides the same broad sensor-class pattern used by the companion Hydruino project:
+The current sensor classes include:
 
 * Binary sensors
 * Analog sensors
